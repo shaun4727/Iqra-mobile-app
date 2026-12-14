@@ -1,18 +1,50 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
-import * as SplashScreen from 'expo-splash-screen';
-import { useColorScheme } from 'react-native';
+import React, { useEffect } from 'react';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { Stack, useRouter, useSegments } from 'expo-router';
+import { useAuthStore } from '../store/auth.store';
+import { colors } from '../theme/tokens';
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
+export default function RootLayout() {
+  const router = useRouter();
+  const segments = useSegments();
+  const { isAuthenticated, isHydrating, hydrate } = useAuthStore();
 
-SplashScreen.preventAutoHideAsync();
+  useEffect(() => {
+    void hydrate();
+  }, [hydrate]);
 
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
+  useEffect(() => {
+    if (isHydrating) return;
+
+    const inAuthScreen = segments[0] === 'login';
+    if (!isAuthenticated && !inAuthScreen) {
+      router.replace('/login');
+    } else if (isAuthenticated && inAuthScreen) {
+      router.replace('/(app)');
+    }
+  }, [isAuthenticated, isHydrating, segments, router]);
+
+  if (isHydrating) {
+    return (
+      <View style={styles.splash}>
+        <ActivityIndicator size="large" color={colors.primary} />
+      </View>
+    );
+  }
+
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
-    </ThemeProvider>
+    <Stack screenOptions={{ headerShown: false }}>
+      <Stack.Screen name="login" />
+      <Stack.Screen name="(app)" />
+    </Stack>
   );
 }
+
+const styles = StyleSheet.create({
+  splash: {
+    flex: 1,
+    backgroundColor: colors.bg,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+});
