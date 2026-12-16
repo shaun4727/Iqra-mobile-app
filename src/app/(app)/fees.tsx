@@ -1,4 +1,6 @@
-import React, { useCallback, useState } from 'react';
+import { isAxiosError } from 'axios';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -9,8 +11,6 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { useFocusEffect } from 'expo-router';
-import { isAxiosError } from 'axios';
 import { apiClient } from '../../api/client';
 import { useAuthStore } from '../../store/auth.store';
 import { colors, radius, spacing } from '../../theme/tokens';
@@ -172,10 +172,10 @@ export default function FeesScreen() {
         <View style={styles.filterRow}>
           {(
             [
-              { key: 'ALL', label: 'সব' },
-              { key: 'UNPAID', label: 'বকেয়া' },
-              { key: 'PARTIAL', label: 'আংশিক' },
-              { key: 'PAID', label: 'পরিশোধিত' },
+              { key: 'ALL', label: 'সব ' },
+              { key: 'UNPAID', label: 'বকেয়া ' },
+              { key: 'PARTIAL', label: 'আংশিক ' },
+              { key: 'PAID', label: 'পরিশোধিত ' },
             ] as const
           ).map((f) => {
             const active = statusFilter === f.key;
@@ -187,6 +187,7 @@ export default function FeesScreen() {
               >
                 <Text style={[styles.filterText, active && styles.filterTextActive]}>
                   {f.label}
+                  
                 </Text>
               </Pressable>
             );

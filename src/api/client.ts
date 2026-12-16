@@ -10,7 +10,7 @@ import {
 const envApiUrl =
   process.env.EXPO_PUBLIC_API_URL ??
   (Constants.expoConfig?.extra?.apiUrl as string | undefined) ??
-  'http://localhost:4000/api';
+  'http://192.168.0.104:4000/api';
 
 export const API_BASE_URL = envApiUrl.replace(/\/+$/, '');
 
@@ -54,9 +54,12 @@ apiClient.interceptors.response.use(
   async (error: AxiosError) => {
     const originalRequest = error.config as RetryableRequestConfig | undefined;
     const status = error.response?.status;
-    const isRefreshEndpoint = originalRequest?.url?.includes('/auth/refresh');
+    const isAuthEndpoint =
+      originalRequest?.url?.includes('/auth/login') ||
+      originalRequest?.url?.includes('/auth/refresh') ||
+      originalRequest?.url?.includes('/auth/forgot-password');
 
-    if (status !== 401 || !originalRequest || originalRequest._retry || isRefreshEndpoint) {
+    if (status !== 401 || !originalRequest || originalRequest._retry || isAuthEndpoint) {
       return Promise.reject(error);
     }
 

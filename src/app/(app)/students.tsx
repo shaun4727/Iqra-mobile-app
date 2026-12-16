@@ -317,7 +317,7 @@ export default function AdminStudentsScreen() {
               style={styles.searchBtn}
               onPress={() => void fetchStudents()}
             >
-              <Text style={styles.searchBtnText}>খুঁজুন</Text>
+              <Text style={styles.searchBtnText}> খুঁজুন  </Text>
             </Pressable>
           </View>
         </View>
